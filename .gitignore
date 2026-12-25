@@ -1,0 +1,10 @@
+binary*
+chroot*
+cache/
+.build/
+local/
+*.iso
+*.log
+*.contents
+*.files
+*.packages

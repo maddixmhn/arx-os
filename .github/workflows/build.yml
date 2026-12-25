@@ -1,0 +1,51 @@
+name: ARX OS image
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image
+  cancel-in-progress: true
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc && df -h /
+      - name: Build the image
+        run: |
+          docker run --rm --privileged -v "$PWD:/os" -w /os debian:trixie sh -ec '
+            apt-get update -q && apt-get install -qy --no-install-recommends live-build ca-certificates curl >/dev/null
+            lb config && lb build' 2>&1 | tee build.log | grep -E "^(P:|E:|\[)|rror" || true
+          sudo chown -R "$USER" .
+          ls -lh arx-os-*.iso
+      - name: Start it in a virtual machine
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy qemu-system-x86 ovmf imagemagick socat >/dev/null
+          sudo chmod 666 /dev/kvm || true
+          bash test/boot.sh arx-os-*.iso
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boot-test
+          path: |
+            shots/
+            build.log
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arx-os-iso
+          path: |
+            arx-os-*.iso
+            *.sha256
+          compression-level: 0
+          retention-days: 7

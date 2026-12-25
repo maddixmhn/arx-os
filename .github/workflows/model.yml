@@ -1,0 +1,40 @@
+name: ARX model
+
+on:
+  push:
+    branches: [main]
+    paths: ["config/includes.chroot/usr/share/arx/**", ".github/workflows/model.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ollama and build the model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          until curl -fs http://127.0.0.1:11434/api/version; do sleep 1; done
+          ollama create arx -f config/includes.chroot/usr/share/arx/Modelfile
+      - name: Ask it in three languages and make it call a tool
+        run: |
+          python3 - <<'P'
+          import json, urllib.request
+          def chat(text, **more):
+              body = {"model": "arx", "stream": False, "messages": [{"role": "user", "content": text}], **more}
+              r = urllib.request.Request("http://127.0.0.1:11434/api/chat", json.dumps(body).encode())
+              return json.load(urllib.request.urlopen(r, timeout=400))["message"]
+          who = chat("What are you?")["content"]; print("EN:", who, "\n")
+          fa = chat("سلام! در دو جمله بگو فشار خون بالا چیست.")["content"]; print("FA:", fa, "\n")
+          print("FINGLISH:", chat("salam, ye dastoor linux bede ke bozorgtarin file haro peyda kone")["content"], "\n")
+          tool = {"type": "function", "function": {"name": "read_file", "description": "Read a file",
+                  "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}}
+          calls = chat("Read the file /etc/hostname.", tools=[tool]).get("tool_calls"); print("TOOL:", calls)
+          assert "ARX" in who and "Gemma" in who
+          assert any("\u0600" <= c <= "\u06ff" for c in fa)
+          assert calls and calls[0]["function"]["name"] == "read_file"
+          P

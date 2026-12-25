@@ -1,0 +1,17 @@
+#!/bin/sh
+# Installs ARX Code from its release, checked against the published SHA-256 list.
+set -eu
+v=arx-v0.1.0
+u=https://github.com/maddixmhn/arxcode/releases/download/$v
+f=arxcode-linux-x64-baseline.tar.gz
+cd "$(mktemp -d)"
+curl -fsSLO "$u/$f"
+curl -fsSLO "$u/SHA256SUMS"
+grep " $f\$" SHA256SUMS | sha256sum -c -
+mkdir app && tar -xzf "$f" -C app
+install -m 755 app/arxcode /usr/local/bin/arxcode
+install -d /usr/share/doc/arxcode
+install -m 644 app/LICENSE app/NOTICE.md /usr/share/doc/arxcode/
+arxcode --version
+
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="ARX OS 0.1 (Debian 13)"/' /usr/lib/os-release

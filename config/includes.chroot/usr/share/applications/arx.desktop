@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ARX
+Comment=Camera, X-ray, Earth Console and Knowledge Graph
+Exec=arx-web
+Icon=camera-web
+Terminal=false
+Categories=Science;

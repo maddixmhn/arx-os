@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ARX Code
+Comment=Coding agent in the terminal
+Exec=arxcode
+Icon=utilities-terminal
+Terminal=true
+Categories=Development;

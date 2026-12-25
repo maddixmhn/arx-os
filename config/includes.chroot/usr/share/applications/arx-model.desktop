@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Set up offline model
+Comment=Download the ARX model for use without internet
+Exec=arx-model
+Icon=system-software-install
+Terminal=true
+Categories=System;
