@@ -1,4 +1,17 @@
+<div align="center">
+
+<img src="./.github/arx-mark-dark.svg#gh-light-mode-only" width="88" alt="ARX">
+<img src="./.github/arx-mark-light.svg#gh-dark-mode-only" width="88" alt="ARX">
+
 # ARX OS
+
+**A desktop with ARX built in.**
+
+A Debian desktop that ships with the ARX tools ready to go.
+
+</div>
+
+---
 
 A Debian 13 desktop with ARX built in. Private and early: version 0.1, for 64-bit PCs.
 
