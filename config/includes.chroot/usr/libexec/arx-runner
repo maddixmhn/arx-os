@@ -1,0 +1,11 @@
+#!/bin/sh
+# Installs Ollama, the program that runs models. ARX Man starts this with pkexec after the user presses the button.
+set -eu
+[ "$(id -u)" = 0 ] || { echo "This needs administrator rights."; exit 1; }
+free=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)
+[ "$free" -ge 5 ] || { echo "Only ${free} GB is free. The runner and a small model need about 5 GB. Install ARX OS on the disk first."; exit 1; }
+t=$(mktemp); trap 'rm -f "$t"' EXIT
+echo "Downloading the installer"; curl -fsSL --retry 3 https://ollama.com/install.sh -o "$t"
+sh "$t" 2>&1 | tr '\r' '\n' | sed 's/\x1b\[[0-9;?]*[A-Za-z]//g'
+command -v ollama >/dev/null || { echo "Ollama was not installed."; exit 1; }
+echo "The model runner is installed"

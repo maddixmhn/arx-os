@@ -4,13 +4,15 @@ on:
   push:
     branches: [main]
     paths-ignore: ["**.md"]
+  pull_request:
+    paths-ignore: ["**.md"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: image
+  group: image-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,7 +32,7 @@ jobs:
           ls -lh arx-os-*.iso
       - name: Start it in a virtual machine
         run: |
-          sudo apt-get update -q && sudo apt-get install -qy qemu-system-x86 ovmf imagemagick socat >/dev/null
+          sudo apt-get update -q && sudo apt-get install -qy qemu-system-x86 ovmf imagemagick socat tesseract-ocr >/dev/null
           sudo chmod 666 /dev/kvm || true
           bash test/boot.sh arx-os-*.iso
       - uses: actions/upload-artifact@v4

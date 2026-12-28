@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=ARX Man
+Comment=The assistant that lives on this computer
+Exec=env BROWSER=arx-window arx-man
+Icon=arx-man
+Terminal=false

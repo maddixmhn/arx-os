@@ -13,8 +13,9 @@ A Debian desktop that ships with the ARX tools ready to go.
 
 ---
 
-A Debian 13 desktop with ARX built in. Private and early: version 0.1, for 64-bit PCs.
+A Debian 13 desktop with ARX built in. Early: version 0.2, for 64-bit PCs.
 
+- **ARX Man** opens with the desktop. It looks at the computer, asks what you need, installs the model runner when you press the button, and brings a model that fits.
 - **ARX** opens in its own window: camera, X-ray, Earth Console, Knowledge Graph. It needs the internet.
 - **ARX Code** is the coding agent. Run `arxcode` in a terminal.
 - **Offline model**: run `arx-model` once. It installs Ollama and builds ARX from Google's Gemma 4 E2B (about 4.6 GB). ARX Code finds it by itself.
@@ -33,7 +34,7 @@ It does not run on Macs with Apple silicon.
 | `auto/config` | Image settings |
 | `config/package-lists/` | Debian packages |
 | `config/includes.chroot/` | Files copied into the system, including the ARX `Modelfile` |
-| `config/hooks/normal/` | Installs ARX Code from its checked release |
-| `test/boot.sh` | UEFI and BIOS start test |
+| `config/hooks/normal/` | Installs ARX Code and ARX Man from checked sources |
+| `test/boot.sh` | Starts the image with UEFI and BIOS and reads ARX Man on the screen |
 
-Built from Debian packages, each under its own licence. ARX OS is not affiliated with Debian. Gemma 4 is by Google, Apache-2.0.
+The files in this repository are under the MIT licence. The image is built from Debian packages, each under its own licence. ARX OS is not affiliated with Debian. Gemma 4 is by Google, Apache-2.0.

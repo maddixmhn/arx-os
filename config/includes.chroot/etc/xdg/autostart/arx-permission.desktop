@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Permission window
+Comment=Asks for the password when a program needs administrator rights
+Exec=/usr/libexec/polkit-mate-authentication-agent-1
+OnlyShowIn=XFCE;
