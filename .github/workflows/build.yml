@@ -35,7 +35,7 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -qy qemu-system-x86 ovmf imagemagick socat tesseract-ocr >/dev/null
           sudo chmod 666 /dev/kvm || true
           bash test/boot.sh arx-os-*.iso
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: boot-test
@@ -43,7 +43,7 @@ jobs:
             shots/
             build.log
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: arx-os-iso
           path: |
