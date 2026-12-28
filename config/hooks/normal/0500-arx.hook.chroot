@@ -14,4 +14,4 @@ install -d /usr/share/doc/arxcode
 install -m 644 app/LICENSE app/NOTICE.md /usr/share/doc/arxcode/
 arxcode --version
 
-sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="ARX OS 0.1 (Debian 13)"/' /usr/lib/os-release
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="ARX OS 0.2 (Debian 13)"/' /usr/lib/os-release

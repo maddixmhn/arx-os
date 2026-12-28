@@ -33,3 +33,5 @@ build-essential
 htop
 zstd
 unattended-upgrades
+mate-polkit
+pkexec
