@@ -76,6 +76,8 @@ def click(x, y):
     for down in (True, False):
         command("input-send-event", events=[dict(type="btn", data=dict(button="left", down=down))])
         time.sleep(.15)
+    # The next page has its button in the same place; a pointer left there hides the word from the reader.
+    command("input-send-event", events=[dict(type="abs", data=dict(axis=axis, value=32767)) for axis in "xy"])
 
 
 def screen(stage, pattern, seconds=90, button=None):
