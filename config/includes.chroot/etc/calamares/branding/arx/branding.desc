@@ -1,0 +1,20 @@
+---
+componentName: arx
+strings:
+    productName: ARX OS
+    shortProductName: ARX
+    version: "0.2"
+    shortVersion: "0.2"
+    versionedName: ARX OS 0.2 (based on Debian 13)
+    shortVersionedName: ARX OS 0.2
+    bootloaderEntryName: ARX OS
+images:
+    productLogo: rook.svg
+    productIcon: rook.svg
+    productWelcome: desktop.png
+slideshow: show.qml
+style:
+    sidebarBackground: "#080808"
+    sidebarText: "#ffffff"
+    sidebarTextSelect: "#ffffff"
+    sidebarBackgroundSelect: "#404040"

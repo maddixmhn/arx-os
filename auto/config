@@ -20,5 +20,5 @@ lb config noauto \
   --iso-publisher "ARX" \
   --iso-volume "ARX_OS" \
   --image-name arx-os \
-  --bootappend-live "boot=live components quiet splash username=arx hostname=arx" \
+  --bootappend-live "boot=live components quiet splash username=arx user-fullname=ARX hostname=arx" \
   "$@"

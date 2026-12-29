@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<channel name="xfce4-terminal" version="1.0">
+  <property name="color-use-theme" type="bool" value="false" />
+  <property name="color-background" type="string" value="#080808" />
+  <property name="color-foreground" type="string" value="#fafafa" />
+  <property name="color-palette" type="string" value="#181818;#999999;#aaaaaa;#bbbbbb;#cccccc;#dddddd;#eeeeee;#fafafa;#666666;#999999;#aaaaaa;#bbbbbb;#cccccc;#dddddd;#eeeeee;#ffffff" />
+</channel>

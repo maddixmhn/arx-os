@@ -1,8 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=ARX
+Name=ARX Agent
+Name[fa]=آرکس ایجنت
 Comment=Camera, X-ray, Earth Console and Knowledge Graph
 Exec=arx-web
-Icon=camera-web
+Icon=/usr/share/arx/agent.svg
 Terminal=false
 Categories=Science;
+StartupWMClass=ARX
+Comment[fa]=دوربین، پرتو ایکس، کنسول زمین و گراف دانش
