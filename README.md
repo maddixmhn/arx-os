@@ -21,6 +21,16 @@ A Debian 13 desktop with ARX built in. Early: version 0.2, for 64-bit PCs.
 - **Offline model**: run `arx-model` once. It installs Ollama and builds ARX from Google's Gemma 4 E2B (about 4.6 GB). ARX Code finds it by itself.
 - **Installer**: Calamares, with optional disk encryption.
 
+## Keep your Linux distribution
+
+[Linux package guide · راهنمای فارسی](docs/packages.html) covers Debian, Ubuntu, Fedora, Arch and openSUSE. Open the HTML file locally after downloading the repository. Review `packages.json` and `install.py` before running `python3 install.py install msx` to preview.
+
+The weekly workflow checks public, stable GitHub Releases and proposes changes by pull request. A null version means no public release was pinned. Private projects have no download links. Review the publisher, filenames and hashes together. A hash checks the download against the reviewed file list. It does not authenticate the publisher.
+
+## Image kernel
+
+`scripts/kernel.sh` verifies the kernel.org tarball for Linus Torvalds’ tag `v6.18` against his signing fingerprint before extracting it. The builder uses Debian’s hardware configuration and builds a local image package. This kernel has no distribution Secure Boot signature. Review upstream security fixes before distributing an image.
+
 ## Try it
 
 GitHub builds the image on every push and starts it in a virtual machine. Open the latest run under Actions, download `arx-os-iso`, and write the `.iso` to a USB stick with balenaEtcher. Starting from the stick does not change the computer. **Installing erases the disk you choose.**

@@ -1,0 +1,66 @@
+{
+  "arxcode": {
+    "repository": "maddixmhn/arxcode",
+    "version": null,
+    "files": {}
+  },
+  "arx-man": {
+    "repository": "maddixmhn/arx-man",
+    "version": null,
+    "files": {}
+  },
+  "arx-ai": {
+    "repository": "maddixmhn/arx-ai",
+    "version": "v0.1.18",
+    "files": {
+      "ARX-AI-0.1.18-amd64.deb": "8a8ca6ff9bc2bd8a3b71cf18713eb296c3a635d42cb55e4f3d02329bf2203284"
+    }
+  },
+  "arx-agent": {
+    "repository": "maddixmhn/arx-agent",
+    "version": null,
+    "files": {}
+  },
+  "arx-arena": {
+    "repository": "maddixmhn/arx-arena",
+    "version": null,
+    "files": {}
+  },
+  "msx": {
+    "repository": "maddixmhn/msx",
+    "version": "v1.1.0",
+    "files": {
+      "MSX-1.1.0-aarch64.rpm": "223d2558bae2be1a8928991215795f2801b0e61505ee652a024e23e4fcc7081c",
+      "MSX-1.1.0-amd64.deb": "70ceeb68213d246299e1e6c4e2802ac3e1834639db6e41b9d7415d0586b07e4d",
+      "MSX-1.1.0-arm64.deb": "9aeced05856aba96115c50e51cc1f7fca0f3ccceeb8ec32692b83a84df2b21af",
+      "MSX-1.1.0-linux-aarch64.tar.gz": "794b86113e6be616095aed8f197888270898d65ed88076fc506f9416ef48dbf3",
+      "MSX-1.1.0-linux-x86_64.tar.gz": "33a65b6ebeabcfc0ae80984676038eee5bf01a99879e9520c6e5c1e9adf4d8b6",
+      "MSX-1.1.0-x86_64.rpm": "de058821c5dfa2f13fc3166561b0a1a0fca3476ad6f763a16a8a446329a0bff4"
+    }
+  },
+  "arx-vpn": {
+    "repository": "maddixmhn/arx-vpn",
+    "version": null,
+    "files": {}
+  },
+  "arx-ai-screens": {
+    "repository": "maddixmhn/arx-ai-screens",
+    "version": null,
+    "files": {}
+  },
+  "arx-supernova": {
+    "repository": "maddixmhn/arx-supernova",
+    "version": null,
+    "files": {}
+  },
+  "arx-hypernova": {
+    "repository": "maddixmhn/arx-hypernova",
+    "version": null,
+    "files": {}
+  },
+  "arx-plugins": {
+    "repository": "maddixmhn/arx-plugins",
+    "version": null,
+    "files": {}
+  }
+}
