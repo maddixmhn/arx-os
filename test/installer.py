@@ -91,9 +91,14 @@ def screen(stage, pattern, seconds=90, button=None):
         private = stage in {"account", "shell", "sudo", "verified"}
         image = scratch + "/private.png" if private else f"shots/install-{stage}.png"
         sp.run(["convert", frame, "-resize", "200%", "-colorspace", "Gray", image], check=True)
-        data = sp.check_output(["tesseract", image, "stdout", "--psm", "11", "tsv"],
-                               stderr=sp.DEVNULL, text=True)
-        rows = list(csv.DictReader(data.splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE))
+        # On grey pages the reader skips some buttons; in pure black and white it finds them.
+        sharp = scratch + "/sharp.png"
+        sp.run(["convert", image, "-threshold", "60%", sharp], check=True)
+        rows = []
+        for source in (image, sharp):
+            data = sp.check_output(["tesseract", source, "stdout", "--psm", "11", "tsv"],
+                                   stderr=sp.DEVNULL, text=True)
+            rows += csv.DictReader(data.splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE)
         words = [r for r in rows if r["text"]]
         if not re.search(pattern, " ".join(r["text"] for r in words), re.I):
             continue
