@@ -15,11 +15,17 @@ A Debian desktop that ships with the ARX tools ready to go.
 
 A Debian 13 desktop with ARX built in. Early: version 0.2, for 64-bit PCs.
 
+| The desktop | ARX Man at the first start |
+| --- | --- |
+| ![The ARX OS desktop with its panel and the installer](docs/shots/desktop.png) | ![ARX Man on ARX OS](docs/shots/arx-man.png) |
+
+Both pictures come from the start test on GitHub, which boots every image with UEFI and with BIOS.
+
 - **ARX Man** opens with the desktop. It looks at the computer, asks what you need, installs the model runner when you press the button, and brings a model that fits.
-- **ARX** opens in its own window: camera, X-ray, Earth Console, Knowledge Graph. It needs the internet.
+- **ARX Agent** opens in its own window: camera, anatomy, Earth Console, Knowledge Graph. It needs the internet.
 - **ARX Code** is the coding agent. Run `arxcode` in a terminal.
 - **Offline model**: run `arx-model` once. It installs Ollama and builds ARX from Google's Gemma 4 E2B (about 4.6 GB). ARX Code finds it by itself.
-- **Installer**: Calamares, with optional disk encryption.
+- **Installer**: Calamares, on the desktop, with optional disk encryption. Installing on a real disk has not been tested yet.
 
 ## Keep your Linux distribution
 
