@@ -6,6 +6,8 @@ user-setup
 systemd-sysv
 task-xfce-desktop
 xfce4-terminal
+xfce4-appfinder
+libgtk-3-bin
 lightdm
 lightdm-gtk-greeter
 network-manager-gnome

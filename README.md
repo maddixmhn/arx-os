@@ -39,7 +39,15 @@ The weekly workflow checks public, stable GitHub Releases and proposes changes b
 
 ## Try it
 
-GitHub builds the image on every push and starts it in a virtual machine. Open the latest run under Actions, download `arx-os-iso`, and write the `.iso` to a USB stick with balenaEtcher. Starting from the stick does not change the computer. **Installing erases the disk you choose.**
+Download the ISO from Releases or extract it from the Actions artifact `arx-os-iso`. For a split release, put only the matching parts in an empty folder. Join them in numeric order with `copy /b *.part* arx.iso` in Windows Command Prompt or `cat *.part* > arx.iso` in a macOS or Linux terminal. Compare the result with `IMAGE.sha256` using PowerShell `Get-FileHash arx.iso`, macOS `shasum -a 256 arx.iso` or Linux `sha256sum arx.iso`. For a single ISO, substitute its filename.
+
+**Writing the image erases the USB stick. Installing ARX OS with Erase disk destroys all data on the selected disk. Back up your files and check the drive size and name before each step.**
+
+- **Windows** — Open Rufus, choose the USB device, select the ISO and press Start. Choose DD mode if asked.
+- **macOS** — In balenaEtcher, choose Flash from file, select the ISO, select the USB stick and click Flash. Ignore any request to initialise the written disk.
+- **Linux** — In GNOME Disks, select the USB drive, open the drive menu, choose Restore Disk Image, select the ISO and start restoring.
+
+Boot the 64-bit PC from USB with Secure Boot disabled. Try the live desktop first. Open **Install ARX OS** to install. Remove the stick before booting the installed system.
 
 It does not run on Macs with Apple silicon.
 
