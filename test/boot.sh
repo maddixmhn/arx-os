@@ -15,6 +15,7 @@ sleep 90
   printf 'ls -la ~ ~/Desktop; gio info -a metadata::* ~/Desktop/*.desktop; pgrep -af "xfdesktop|gvfsd|calamares"; journalctl -b --no-pager | grep -iE "xfdesktop|calamares|gvfs" | tail -n 20\n'
   sleep 20; } | sudo socat -t 5 - UNIX-CONNECT:line >/dev/null || true
 wait $start || true; rm -f line
+grep -aqE 'xfce-exe-checksum: [0-9a-f]{64}' shots/start.log || { echo "The installer is not on the desktop"; exit 1; }
 sudo umount "$mnt"
 for fw in uefi bios; do
   args=(); [ $fw = uefi ] && args=(-bios /usr/share/ovmf/OVMF.fd)

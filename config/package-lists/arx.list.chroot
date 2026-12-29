@@ -20,6 +20,7 @@ fonts-noto-core
 fonts-noto-color-emoji
 plymouth
 gvfs
+xdg-user-dirs
 calamares
 calamares-settings-debian
 grub-efi-amd64-signed

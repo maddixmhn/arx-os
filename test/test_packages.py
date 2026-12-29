@@ -188,7 +188,8 @@ class Desktop(unittest.TestCase):
         self.assertEqual(keyboard.find(".//property[@name='XkbLayout']").get("value"), "us,ir")
         self.assertEqual(keyboard.find(".//property[@name='XkbDisable']").get("value"), "false")
         self.assertEqual(self.channel("xfce4-desktop").find(".//property[@name='show']").get("value"), "false")
-        self.assertIn("gvfs", self.packages)  # without it Xfce shows the installer as an unknown file
+        # Debian's script asks xdg-user-dir for the desktop folder and marks the installer as trusted through gvfs.
+        self.assertTrue({"gvfs", "xdg-user-dirs"} <= self.packages)
 
     def test_every_launcher_looks_different(self):
         icons = [line for path in (self.tree / "usr/share/applications").glob("*.desktop")
