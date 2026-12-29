@@ -1,0 +1,3 @@
+#!/bin/sh
+# Opens ARX in its own window. The browser asks before it uses the camera.
+exec chromium --app="${ARX_URL:-https://arx-agent.vercel.app}" --class=ARX "$@"

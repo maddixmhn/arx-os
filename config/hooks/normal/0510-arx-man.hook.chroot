@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs ARX Man from one exact commit.
 set -eu
-c=b73b36ebb579db03a5add85b6613127f68909ea3
+c=a3b6f218cc3f157747fef4cdaa5ebcd306d37f46
 t=$(mktemp -d); git init -q "$t"; git -C "$t" fetch -q --depth 1 https://github.com/maddixmhn/arx-man "$c"; git -C "$t" checkout -q FETCH_HEAD
 [ "$(git -C "$t" rev-parse HEAD)" = "$c" ]
 install -d /usr/share/arx-man /usr/share/doc/arx-man /usr/share/icons/hicolor/scalable/apps

@@ -1,0 +1,9 @@
+#!/bin/sh
+# The upstream kernel package does not ask for initramfs-tools, so apt may install it first and
+# leave it without an initrd. live-build only refreshes one that exists, it never creates it.
+set -eu
+for k in /boot/vmlinuz-*; do
+  v=${k#/boot/vmlinuz-}
+  [ -e "/boot/initrd.img-$v" ] || update-initramfs -c -k "$v"
+  test -s "/boot/initrd.img-$v"
+done

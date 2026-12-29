@@ -1,0 +1,3 @@
+#!/bin/sh
+# Shows a local page in a window of its own, without tabs or an address bar.
+chromium --app="$1" --class=arx-man --no-first-run --no-default-browser-check --start-maximized >/dev/null 2>&1 &

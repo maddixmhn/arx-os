@@ -1,0 +1,55 @@
+name: Linux packages
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {image: 'debian:trixie', id: debian, setup: 'apt-get update && apt-get install -y python3 ca-certificates'}
+          - {image: 'ubuntu:24.04', id: ubuntu, setup: 'apt-get update && apt-get install -y python3 ca-certificates'}
+          - {image: 'fedora:latest', id: fedora, setup: 'dnf install -y python3 ca-certificates'}
+          - {image: 'archlinux:base', id: arch, setup: 'pacman -Syu --noconfirm python ca-certificates'}
+          - {image: 'opensuse/tumbleweed:latest', id: opensuse-tumbleweed, setup: 'zypper -n install python3 ca-certificates'}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check distribution and run offline installer tests
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src -e EXPECTED_ID=${{ matrix.id }} \
+            ${{ matrix.image }} sh -ec '${{ matrix.setup }} && python3 -B -m unittest discover -s test && python3 -B -m test.release'
+  refresh:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Propose reviewed release pins
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/refresh.py
+          git diff --quiet -- packages.json && exit 0
+          branch=automation/linux-packages-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT
+          if gh pr list --json headRefName --jq '.[].headRefName | select(startswith("automation/linux-packages-"))' | grep -q .; then
+            echo "Review the open package update first."
+            exit 0
+          fi
+          ref="repos/$GITHUB_REPOSITORY/git/refs"
+          gh api "$ref" -f ref="refs/heads/$branch" -f sha="$GITHUB_SHA" >/dev/null
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/packages.json" \
+            -f branch="$branch" -f message="Refresh Linux release files" \
+            -f sha="$(git rev-parse HEAD:packages.json)" \
+            -f content="$(base64 -w0 packages.json)" >/dev/null
+          gh pr create --head "$branch" --title "Refresh Linux release files" --body "Check release assets, digests and the support table before merging."
