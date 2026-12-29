@@ -47,7 +47,7 @@ jobs:
           set -o pipefail
           docker run --rm --privileged -v "$PWD:/os" -w /os debian:trixie sh -ec '
             apt-get update -q && apt-get install -qy --no-install-recommends live-build ca-certificates curl gnupg >/dev/null
-            lb config && lb build && grep -q "^linux-image-6[.]18[.]71-amd64[[:space:]]" arx-os-*.packages' 2>&1 | tee build.log
+            lb config && lb build && grep -q "^$(dpkg-deb -f config/packages.chroot/linux-image-*.deb Package)[[:space:]]" arx-os-*.packages' 2>&1 | tee build.log
           sudo chown -R "$USER" .
           ls -lh arx-os-*.iso
       - name: Start it in a virtual machine

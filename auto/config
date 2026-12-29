@@ -1,10 +1,12 @@
 #!/bin/sh
 set -e
+# live-build leaves the kernel out of the image unless it knows the package by name.
+kernel=$(sed -n 's/^tag=v\([0-9.]*\).*/\1/p' scripts/kernel.sh)
 lb config noauto \
   --distribution trixie \
   --architectures amd64 \
   --archive-areas "main non-free-firmware" \
-  --linux-packages none --linux-flavours amd64 \
+  --linux-packages "linux-image-$kernel" --linux-flavours amd64 \
   --binary-images iso-hybrid \
   --bootloaders "grub-efi,syslinux" \
   --debian-installer none \

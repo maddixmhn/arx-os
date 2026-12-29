@@ -127,3 +127,14 @@ class Packages(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertTrue(verified.exists())
             self.assertFalse(sentinel.exists())
+
+    def test_image_gets_the_kernel_that_was_built(self):
+        import re
+        import subprocess
+        tool = self.home / "lb"
+        tool.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+        tool.chmod(0o755)
+        version = re.search(r"^tag=v([\d.]+)", Path("scripts/kernel.sh").read_text(), re.M)[1]
+        env = dict(os.environ, PATH=f"{self.home}:{os.environ['PATH']}")
+        words = subprocess.run(["sh", "auto/config"], env=env, capture_output=True, text=True, check=True).stdout.split("\n")
+        self.assertEqual(words[words.index("--linux-packages") + 1], "linux-image-" + version)
