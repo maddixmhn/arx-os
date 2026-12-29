@@ -29,7 +29,7 @@ jobs:
           docker run --rm --privileged -v "$PWD:/os" -w /os debian:trixie sh -ec '
             apt-get update -q && apt-get install -qy --no-install-recommends live-build ca-certificates curl gnupg xz-utils build-essential bc bison flex libssl-dev libelf-dev debhelper rsync kmod cpio python3 git zstd libdw-dev dwarves >/dev/null
             bash scripts/kernel.sh
-            lb config && lb build && grep -q "^linux-image-6[.]18[.]0-amd64[[:space:]]" arx-os-*.packages' 2>&1 | tee build.log
+            lb config && lb build && grep -q "^linux-image-6[.]18[.]71-amd64[[:space:]]" arx-os-*.packages' 2>&1 | tee build.log
           sudo chown -R "$USER" .
           ls -lh arx-os-*.iso
       - name: Start it in a virtual machine

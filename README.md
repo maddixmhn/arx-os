@@ -29,7 +29,7 @@ The weekly workflow checks public, stable GitHub Releases and proposes changes b
 
 ## Image kernel
 
-`scripts/kernel.sh` verifies the kernel.org tarball for Linus Torvalds’ tag `v6.18` against his signing fingerprint before extracting it. The builder uses Debian’s hardware configuration and builds a local image package. This kernel has no distribution Secure Boot signature. Review upstream security fixes before distributing an image.
+`scripts/kernel.sh` verifies the kernel.org tarball of the long-term release `v6.18.71` against Greg Kroah-Hartman’s signing fingerprint before extracting it. Change the tag there when kernel.org lists a newer 6.18 release. The builder uses Debian’s hardware configuration and builds a local image package. This kernel has no distribution Secure Boot signature. Review upstream security fixes before distributing an image.
 
 ## Try it
 

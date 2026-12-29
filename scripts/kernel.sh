@@ -1,8 +1,8 @@
 #!/bin/bash
 # Run in the disposable Debian image builder, before live-build.
 set -euo pipefail
-tag=v6.18
-signer=ABAF11C65A2970B130ABE3C479BE3E4300411886
+tag=v6.18.71  # the current release of the 6.18 long-term series
+signer=647F28654894E3BD457199BE38DBBDC86092693E  # Greg Kroah-Hartman, as listed on kernel.org/category/signatures.html
 out=$PWD/config/packages.chroot
 mkdir -p "$out"
 work=$(mktemp -d "${TMPDIR:-/tmp}/arx-kernel.XXXXXXXX")
@@ -13,7 +13,7 @@ mkdir -m 700 "$GNUPGHOME"
 base=https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${tag#v}
 curl -fsSL --retry 3 "$base.tar.xz" -o linux.tar.xz
 curl -fsSL --retry 3 "$base.tar.sign" -o linux.tar.sign
-curl -fsSL --retry 3 "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x$signer" -o signer.asc
+curl -fsSL --retry 3 "https://git.kernel.org/pub/scm/docs/kernel/pgpkeys.git/plain/keys/${signer: -16}.asc" -o signer.asc
 gpg --batch --import signer.asc 2>import.log
 xz -d linux.tar.xz
 gpg --batch --status-fd 1 --verify linux.tar.sign linux.tar >status 2>verify.log
