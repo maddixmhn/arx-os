@@ -4,9 +4,17 @@ set -euo pipefail
 iso=$1; mkdir -p shots
 # One start with everything said on a serial line, to see what a slow start waits for.
 mnt=$(mktemp -d); sudo mount -o loop,ro "$iso" "$mnt"
-timeout 150 qemu-system-x86_64 -enable-kvm -m 4096 -smp 2 -cdrom "$iso" -display none -nic user,model=virtio-net-pci \
+timeout 170 qemu-system-x86_64 -enable-kvm -m 4096 -smp 2 -cdrom "$iso" -display none -nic user,model=virtio-net-pci \
   -kernel "$mnt/live/vmlinuz" -initrd "$mnt/live/initrd.img" -append "boot=live components username=arx hostname=arx console=ttyS0 systemd.show_status=1" \
-  -serial file:shots/start.log || true
+  -chardev socket,id=line,path=line,server=on,wait=off,logfile=shots/start.log -serial chardev:line &
+start=$!
+# Signed in on that line, the live system says itself whether its installer is on the desktop and trusted.
+sleep 90
+{ printf '\narx\n'; sleep 4; printf 'live\n'; sleep 6
+  printf 'export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus; stty cols 200\n'
+  printf 'ls -la ~ ~/Desktop; gio info -a metadata::* ~/Desktop/*.desktop; pgrep -af "xfdesktop|gvfsd|calamares"; journalctl -b --no-pager | grep -iE "xfdesktop|calamares|gvfs" | tail -n 20\n'
+  sleep 20; } | sudo socat -t 5 - UNIX-CONNECT:line >/dev/null || true
+wait $start || true; rm -f line
 sudo umount "$mnt"
 for fw in uefi bios; do
   args=(); [ $fw = uefi ] && args=(-bios /usr/share/ovmf/OVMF.fd)
