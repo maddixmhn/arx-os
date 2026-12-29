@@ -25,6 +25,7 @@ gvfs
 xdg-user-dirs
 calamares
 calamares-settings-debian
+cracklib-runtime
 grub-efi-amd64-signed
 shim-signed
 cryptsetup
