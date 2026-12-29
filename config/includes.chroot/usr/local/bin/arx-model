@@ -1,0 +1,14 @@
+#!/bin/sh
+# Installs Ollama and builds the private, offline ARX model on this computer.
+set -eu
+need=6
+free=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)
+[ "$free" -ge $((need + 2)) ] || { echo "ARX model needs about ${need} GB. Only ${free} GB is free."; exit 1; }
+if ! command -v ollama >/dev/null; then
+  echo "This installs Ollama from https://ollama.com. Continue? [y/N]"
+  read -r ok; [ "$ok" = y ] || exit 1
+  t=$(mktemp); curl -fsSL https://ollama.com/install.sh -o "$t"; sh "$t"; rm -f "$t"
+fi
+until curl -fs http://127.0.0.1:11434/api/version >/dev/null; do sleep 1; done
+ollama create arx -f /usr/share/arx/Modelfile
+echo "Ready. Try: ollama run arx"

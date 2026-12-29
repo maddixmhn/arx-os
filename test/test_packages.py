@@ -138,3 +138,13 @@ class Packages(unittest.TestCase):
         env = dict(os.environ, PATH=f"{self.home}:{os.environ['PATH']}")
         words = subprocess.run(["sh", "auto/config"], env=env, capture_output=True, text=True, check=True).stdout.split("\n")
         self.assertEqual(words[words.index("--linux-packages") + 1], "linux-image-" + version)
+
+    def test_every_program_the_menus_start_is_in_the_image(self):
+        import re
+        tree = Path("config/includes.chroot")
+        installed = {"arx-man"}  # by config/hooks/normal/0510-arx-man.hook.chroot
+        for entry in tree.rglob("*.desktop"):
+            line = re.search(r"^Exec=(.*)$", entry.read_text(), re.M)[1]
+            for name in set(re.findall(r"(?<![\w/-])arx-[a-z]+", line)) - installed:
+                program = tree / "usr/local/bin" / name
+                self.assertTrue(os.access(program, os.X_OK), f"{entry.name} starts {name}")

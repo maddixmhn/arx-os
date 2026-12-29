@@ -2,6 +2,7 @@ initramfs-tools
 live-boot
 live-config
 live-config-systemd
+user-setup
 systemd-sysv
 task-xfce-desktop
 xfce4-terminal

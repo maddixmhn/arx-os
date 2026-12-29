@@ -2,9 +2,10 @@ binary*
 chroot*
 cache/
 .build/
-local/
+/local/
 *.iso
 *.log
 *.contents
 *.files
 *.packages
+__pycache__/

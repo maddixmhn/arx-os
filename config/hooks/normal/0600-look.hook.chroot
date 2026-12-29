@@ -1,0 +1,8 @@
+#!/bin/sh
+# The ARX picture on the desktop and behind the login window, through Debian's own alternatives.
+set -eu
+for name in desktop-background desktop-login-background; do
+  link=$(update-alternatives --query "$name" | sed -n 's/^Link: //p')
+  update-alternatives --install "$link" "$name" /usr/share/arx/desktop.png 500
+  test "$(readlink -f "$link")" = /usr/share/arx/desktop.png
+done
