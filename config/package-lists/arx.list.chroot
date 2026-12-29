@@ -37,3 +37,17 @@ zstd
 unattended-upgrades
 mate-polkit
 pkexec
+xfce4-panel
+xfce4-settings
+xfwm4
+xfdesktop4
+thunar
+xfce4-notifyd
+xfce4-pulseaudio-plugin
+xfce4-power-manager-plugins
+xfce4-xkb-plugin
+xkb-data
+greybird-gtk-theme
+adwaita-icon-theme
+librsvg2-common
+network-manager-applet

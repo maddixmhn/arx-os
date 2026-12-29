@@ -22,6 +22,10 @@ for fw in uefi bios; do
     convert "shots/$fw.png" -resize 200% -colorspace Gray "shots/read.png"; said=$(tesseract shots/read.png - 2>/dev/null | tr '\n' ' ')
     if grep -qiE 'ARX MAN' <<<"$said" && grep -qiE 'model runner|computer' <<<"$said"; then ok=1; break; fi
   done
+  if [ $ok = 1 ]; then  # the desktop behind the window, for the eye only
+    echo "sendkey ctrl-alt-d" | sudo socat - UNIX-CONNECT:mon >/dev/null; sleep 4
+    echo "screendump shots/$fw.ppm" | sudo socat - UNIX-CONNECT:mon >/dev/null; sleep 1; convert "shots/$fw.ppm" "shots/$fw-desktop.png"
+  fi
   kill $vm; wait $vm 2>/dev/null || true; rm -f mon "shots/$fw.ppm"
   [ $ok = 1 ] || { echo "$fw: ARX Man did not appear. On screen: ${said:-nothing}"; exit 1; }
 done

@@ -7,5 +7,4 @@ t=$(mktemp -d); git init -q "$t"; git -C "$t" fetch -q --depth 1 https://github.
 install -d /usr/share/arx-man /usr/share/doc/arx-man /usr/share/icons/hicolor/scalable/apps
 cp -R "$t/arx_man" /usr/share/arx-man/; install -m 755 "$t/arx-man" /usr/bin/arx-man; install -m 644 "$t/LICENSE" /usr/share/doc/arx-man/
 install -m 644 "$t/arx_man/web/mark.svg" /usr/share/icons/hicolor/scalable/apps/arx-man.svg
-sed 's|^Exec=.*|Exec=env BROWSER=arx-window arx-man|' "$t/arx-man.desktop" > /usr/share/applications/arx-man.desktop
 rm -rf "$t"; arx-man --version; test -x /usr/libexec/polkit-mate-authentication-agent-1

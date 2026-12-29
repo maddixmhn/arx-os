@@ -1,0 +1,12 @@
+@define-color theme_selected_bg_color #444444;
+@define-color theme_selected_fg_color #ffffff;
+.xfce4-panel, .xfce4-panel.background, .xfce4-panel button {
+  background-image: none;
+  background-color: #080808;
+  color: #fafafa;
+}
+.xfce4-panel button:hover, .xfce4-panel button:checked, menuitem:hover, *:selected {
+  background-image: none;
+  background-color: #414141;
+  color: #ffffff;
+}

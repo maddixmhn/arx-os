@@ -148,3 +148,127 @@ class Packages(unittest.TestCase):
             for name in set(re.findall(r"(?<![\w/-])arx-[a-z]+", line)) - installed:
                 program = tree / "usr/local/bin" / name
                 self.assertTrue(os.access(program, os.X_OK), f"{entry.name} starts {name}")
+
+
+class Desktop(unittest.TestCase):
+    tree = Path("config/includes.chroot")
+    profile = tree / "etc/skel/.config"
+    hook = Path("config/hooks/normal/0600-look.hook.chroot").read_text()
+    packages = set(Path("config/package-lists/arx.list.chroot").read_text().split())
+
+    def channel(self, name):
+        import xml.etree.ElementTree as ET
+        root = ET.parse(self.profile / f"xfce4/xfconf/xfce-perchannel-xml/{name}.xml").getroot()
+        self.assertEqual(root.get("name"), name)
+        return root
+
+    def test_one_panel_and_providers(self):
+        panel = self.channel("xfce4-panel")
+        panels = panel.find("./property[@name='panels']")
+        self.assertEqual([v.get("value") for v in panels.findall("value")], ["1"])
+        ids = panels.findall("./property[@name='panel-1']/property[@name='plugin-ids']/value")
+        plugins = panel.find("./property[@name='plugins']")
+        ordered = [plugins.find("property[@name='plugin-%s']" % v.get("value")) for v in ids]
+        self.assertEqual([p.get("value") for p in ordered],
+                         ["applicationsmenu"] + ["launcher"] * 6 + [
+                             "tasklist", "separator", "systray", "pulseaudio",
+                             "power-manager-plugin", "xkb", "clock"])
+        self.assertEqual(ordered[0].find("property[@name='button-title']").get("value"), "ARX")
+        self.assertEqual(ordered[0].find("property[@name='button-icon']").get("value"),
+                         "/usr/share/arx/rook.svg")
+        self.assertTrue({"xfce4-panel", "xfce4-xkb-plugin", "xfce4-power-manager-plugins",
+                         "xfce4-pulseaudio-plugin", "network-manager-applet", "pipewire-audio",
+                         "thunar", "chromium", "xfce4-terminal", "xkb-data", "xfce4-settings",
+                         "xfdesktop4"} <= self.packages)
+        for i, app in enumerate(["arx-man", "arx", "arxcode", "xfce4-terminal", "thunar", "chromium"], 2):
+            self.assertEqual(ordered[i-1].get("name"), f"plugin-{i}")
+            self.assertEqual(ordered[i-1].find("property[@name='items']/value").get("value"), "app.desktop")
+            self.assertIn(f"{i}:{app}", self.hook.replace(";", " ").split())
+        keyboard = self.channel("keyboard-layout")
+        self.assertEqual(keyboard.find(".//property[@name='XkbLayout']").get("value"), "us,ir")
+        self.assertEqual(keyboard.find(".//property[@name='XkbDisable']").get("value"), "false")
+        self.assertEqual(self.channel("xfce4-desktop").find(".//property[@name='show']").get("value"), "false")
+
+    def test_launch_commands_and_icons(self):
+        import configparser
+        import shlex
+        import xml.etree.ElementTree as ET
+        hooks = Path("config/hooks/normal")
+        man = (hooks / "0510-arx-man.hook.chroot").read_text()
+        self.assertIn("/usr/bin/arx-man", man)
+        self.assertIn("/usr/share/icons/hicolor/scalable/apps/arx-man.svg", man)
+        self.assertIn("/usr/local/bin/arxcode", (hooks / "0500-arx.hook.chroot").read_text())
+        self.assertTrue({"mate-polkit", "librsvg2-common", "chromium"} <= self.packages)
+        for path in self.tree.rglob("*.desktop"):
+            config = configparser.ConfigParser(interpolation=None)
+            config.read(path)
+            entry = config["Desktop Entry"]
+            command = shlex.split(entry["Exec"])
+            if command[0] == "env":
+                self.assertEqual(command, ["env", "BROWSER=arx-window", "arx-man"])
+                command = ["arx-window"]
+            if command[0] != "/usr/libexec/polkit-mate-authentication-agent-1" and command[0] != "arxcode":
+                self.assertTrue(os.access(self.tree / "usr/local/bin" / command[0], os.X_OK), path)
+            if "Icon" in entry and entry["Icon"] != "arx-man":
+                ET.parse(self.tree / entry["Icon"].lstrip("/"))
+            if path.name == "arx-man.desktop":
+                self.assertEqual(entry["Icon"], "arx-man")
+                if path.parent.name == "applications":
+                    self.assertEqual(entry["StartupWMClass"], "arx-man")
+        window = (self.tree / "usr/local/bin/arx-window").read_text()
+        self.assertIn("chromium --app=", window)
+        self.assertIn("--class=arx-man ", window)
+        self.assertIn("--user-data-dir=", window)
+        for icon in ("rook", "terminal", "files", "browser"):
+            ET.parse(self.tree / f"usr/share/arx/{icon}.svg")
+
+    def test_dark_defaults(self):
+        self.assertTrue({"greybird-gtk-theme", "adwaita-icon-theme", "xfwm4", "xfce4-notifyd",
+                         "lightdm", "lightdm-gtk-greeter"} <= self.packages)
+        for channel, name, value in [
+            ("xsettings", "ThemeName", "Greybird-dark"), ("xsettings", "IconThemeName", "Adwaita"),
+            ("xfwm4", "theme", "Greybird-dark"), ("xfce4-notifyd", "theme", "ARX"),
+            ("xfce4-terminal", "color-background", "#080808"),
+            ("xfce4-terminal", "color-foreground", "#fafafa"),
+        ]:
+            self.assertEqual(self.channel(channel).find(f".//property[@name='{name}']").get("value"), value)
+        self.assertIn("#XfceNotifyWindow", (self.tree / "usr/share/themes/ARX/xfce-notify-4.0/gtk.css").read_text())
+        self.assertIn(".xfce4-panel", (self.profile / "gtk-3.0/gtk.css").read_text())
+        login = (self.tree / "etc/lightdm/lightdm-gtk-greeter.conf.d/90-arx.conf").read_text()
+        for setting in ["theme-name=Greybird-dark", "icon-theme-name=Adwaita",
+                        "background=/usr/share/arx/desktop.png", "default-user-image=/usr/share/arx/rook.svg"]:
+            self.assertIn(setting, login.splitlines())
+
+    def test_live_and_installer(self):
+        self.assertIn("user-fullname=ARX ", Path("auto/config").read_text())
+        self.assertTrue({"live-config", "calamares", "calamares-settings-debian"} <= self.packages)
+        self.assertIn("branding: arx", self.hook)
+        brand = self.tree / "etc/calamares/branding/arx"
+        desc = (brand / "branding.desc").read_text()
+        for field in ["componentName: arx", "productName: ARX OS", "Debian 13", "slideshow: show.qml",
+                      "productIcon: rook.svg", "productWelcome: desktop.png"]:
+            self.assertIn(field, desc)
+        self.assertIn("desktop.png", (brand / "show.qml").read_text())
+        self.assertTrue((self.tree / "usr/share/arx/desktop.png").is_file())
+
+    def test_build_panel_launchers(self):
+        import shutil
+        import subprocess
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            apps = root / "usr/share/applications"
+            shutil.copytree(self.tree / "usr/share/applications", apps)
+            for name in ("xfce4-terminal", "thunar", "chromium"):
+                (apps / f"{name}.desktop").write_text(f"[Desktop Entry]\nExec={name}\nIcon={name}\n")
+            fragment = self.hook[self.hook.index("panel=/"):self.hook.index("test -x /usr/bin/nm-applet")]
+            fragment = fragment.replace("panel=/etc", 'panel="$1"/etc').replace('source="/usr', 'source="$1/usr')
+            subprocess.run(["sh", "-ec", fragment, "panel", tmp], check=True)
+            panel = root / "etc/skel/.config/xfce4/panel"
+            for i, (command, icon) in enumerate([
+                ("env BROWSER=arx-window arx-man", "arx-man"), ("arx-web", "/usr/share/arx/rook.svg"),
+                ("arxcode", "/usr/share/arx/code.svg"), ("xfce4-terminal", "/usr/share/arx/terminal.svg"),
+                ("thunar", "/usr/share/arx/files.svg"), ("chromium", "/usr/share/arx/browser.svg"),
+            ], 2):
+                lines = (panel / f"launcher-{i}/app.desktop").read_text().splitlines()
+                self.assertIn("Exec=" + command, lines)
+                self.assertIn("Icon=" + icon, lines)

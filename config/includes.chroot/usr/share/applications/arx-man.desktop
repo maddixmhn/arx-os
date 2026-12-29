@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=ARX Man
+Comment=The assistant that lives on this computer
+Exec=env BROWSER=arx-window arx-man
+Icon=arx-man
+Terminal=false
+Name[fa]=آرکس من
+Comment[fa]=دستیار این رایانه
+StartupWMClass=arx-man
+Categories=Utility;

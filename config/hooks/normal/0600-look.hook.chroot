@@ -6,3 +6,38 @@ for name in desktop-background desktop-login-background; do
   update-alternatives --install "$link" "$name" /usr/share/arx/desktop.png 500
   test "$(readlink -f "$link")" = /usr/share/arx/desktop.png
 done
+
+# Keep Debian's installer sequence and module settings.
+settings=/etc/calamares/settings.conf
+sed -i 's/^branding:.*/branding: arx/' "$settings"
+grep -qx 'branding: arx' "$settings"
+for image in desktop.png rook.svg; do
+  ln -s "/usr/share/arx/$image" "/etc/calamares/branding/arx/$image"
+done
+
+# Panel launchers use local desktop entries relative to their instance directory.
+panel=/etc/skel/.config/xfce4/panel
+for pair in 2:arx-man 3:arx 4:arxcode 5:xfce4-terminal 6:thunar 7:chromium; do
+  dir="$panel/launcher-${pair%:*}"
+  mkdir -p "$dir"
+  case ${pair#*:} in
+    xfce4-terminal) icon=terminal ;;
+    thunar) icon=files ;;
+    chromium) icon=browser ;;
+    *) icon= ;;
+  esac
+  source="/usr/share/applications/${pair#*:}.desktop"
+  if [ -n "$icon" ]; then
+    sed "s|^Icon=.*|Icon=/usr/share/arx/$icon.svg|" "$source" > "$dir/app.desktop"
+  else
+    cp "$source" "$dir/app.desktop"
+  fi
+  grep -q '^Exec=' "$dir/app.desktop"
+  grep -q '^Icon=' "$dir/app.desktop"
+done
+test -x /usr/bin/nm-applet
+test -f /usr/share/themes/Greybird-dark/gtk-3.0/gtk.css
+test -f /usr/share/themes/Greybird-dark/xfwm4/themerc
+for plugin in applicationsmenu launcher tasklist separator systray pulseaudio power-manager-plugin xkb clock; do
+  test -f "/usr/share/xfce4/panel/plugins/$plugin.desktop"
+done
