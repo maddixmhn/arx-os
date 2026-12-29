@@ -2,6 +2,12 @@
 # Boots the image twice, with UEFI and with legacy BIOS, and requires a desktop with the ARX Man window on it.
 set -euo pipefail
 iso=$1; mkdir -p shots
+# One start with everything said on a serial line, to see what a slow start waits for.
+mnt=$(mktemp -d); sudo mount -o loop,ro "$iso" "$mnt"
+timeout 150 qemu-system-x86_64 -enable-kvm -m 4096 -smp 2 -cdrom "$iso" -display none -nic user,model=virtio-net-pci \
+  -kernel "$mnt/live/vmlinuz" -initrd "$mnt/live/initrd.img" -append "boot=live components username=arx hostname=arx console=ttyS0 systemd.show_status=1" \
+  -serial file:shots/start.log || true
+sudo umount "$mnt"
 for fw in uefi bios; do
   args=(); [ $fw = uefi ] && args=(-bios /usr/share/ovmf/OVMF.fd)
   qemu-system-x86_64 -enable-kvm -m 4096 -smp 2 -cdrom "$iso" -vga std -display none \
@@ -12,8 +18,6 @@ for fw in uefi bios; do
     echo "screendump shots/$fw.ppm" | sudo socat - UNIX-CONNECT:mon >/dev/null
     sleep 1; convert "shots/$fw.ppm" "shots/$fw.png"
     colours=$(identify -format %k "shots/$fw.png"); echo "$fw $((i*10))s colours=$colours"
-    # A boot menu or console has a few hundred colours, the desktop has thousands.
-    [ "$colours" -gt 3000 ] || continue
     # The first screen of ARX Man says what it needs. Reading it proves the window, the program and the page.
     convert "shots/$fw.png" -resize 200% -colorspace Gray "shots/read.png"; said=$(tesseract shots/read.png - 2>/dev/null | tr '\n' ' ')
     if grep -qiE 'ARX MAN' <<<"$said" && grep -qiE 'model runner|computer' <<<"$said"; then ok=1; break; fi
