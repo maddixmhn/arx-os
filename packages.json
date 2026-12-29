@@ -6,8 +6,13 @@
   },
   "arx-man": {
     "repository": "maddixmhn/arx-man",
-    "version": null,
-    "files": {}
+    "version": "v0.1.0",
+    "files": {
+      "arx-man.deb": "dc828a4e56c019169b051d41842a5a756d551a88c9decdc9a023ecc9ef42da62",
+      "arx-man.pkg.tar.zst": "e482382019c494763c6767253feaa17895d0f041a55d508461832c4638edf11f",
+      "arx-man.rpm": "7e65222057e89d430d0844a77be09070c61b3d49d598f220cd70be078a37cb1c",
+      "arx-man.tar.gz": "9f46a2164627ad445d2b9af981e03f3b3cd07eded90e141d3f8959237e23355e"
+    }
   },
   "arx-ai": {
     "repository": "maddixmhn/arx-ai",

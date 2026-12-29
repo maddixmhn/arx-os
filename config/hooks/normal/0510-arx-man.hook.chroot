@@ -1,10 +1,18 @@
 #!/bin/sh
-# Installs ARX Man from one exact commit.
 set -eu
-c=a3b6f218cc3f157747fef4cdaa5ebcd306d37f46
-t=$(mktemp -d); git init -q "$t"; git -C "$t" fetch -q --depth 1 https://github.com/maddixmhn/arx-man "$c"; git -C "$t" checkout -q FETCH_HEAD
-[ "$(git -C "$t" rev-parse HEAD)" = "$c" ]
-install -d /usr/share/arx-man /usr/share/doc/arx-man /usr/share/icons/hicolor/scalable/apps
-cp -R "$t/arx_man" /usr/share/arx-man/; install -m 755 "$t/arx-man" /usr/bin/arx-man; install -m 644 "$t/LICENSE" /usr/share/doc/arx-man/
-install -m 644 "$t/arx_man/web/mark.svg" /usr/share/icons/hicolor/scalable/apps/arx-man.svg
-rm -rf "$t"; arx-man --version; test -x /usr/libexec/polkit-mate-authentication-agent-1
+version=v0.1.0
+file=arx-man.deb
+sha256=dc828a4e56c019169b051d41842a5a756d551a88c9decdc9a023ecc9ef42da62
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+menu=/usr/share/applications/arx-man.desktop
+cp "$menu" "$tmp/menu"
+curl -fsSL --retry 3 "https://github.com/maddixmhn/arx-man/releases/download/$version/$file" -o "$tmp/$file"
+echo "$sha256  $tmp/$file" | sha256sum -c -
+test "$(dpkg-deb -f "$tmp/$file" Package)" = arx-man
+apt-get install -y --no-install-recommends "$tmp/$file"
+install -m 644 "$tmp/menu" "$menu"
+grep -qx 'Exec=env BROWSER=arx-window arx-man' "$menu"
+test -s /usr/share/icons/hicolor/scalable/apps/arx-man.svg
+/usr/bin/arx-man --version
+test -x /usr/libexec/polkit-mate-authentication-agent-1
