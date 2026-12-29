@@ -6,6 +6,19 @@ for name in desktop-background desktop-login-background; do
   update-alternatives --install "$link" "$name" /usr/share/arx/desktop.png 500
   test "$(readlink -f "$link")" = /usr/share/arx/desktop.png
 done
+# Xfce does not ask those alternatives. It has four pictures of its own built in, so ours takes their place.
+for name in xfce-x.svg xfce-stripes.png xfce-teal.png xfce-verticals.png; do
+  picture=/usr/share/backgrounds/xfce/$name
+  grep -aq "$picture" /usr/bin/xfdesktop
+  dpkg-divert --local --rename --add "$picture"
+  ln -sf /usr/share/arx/desktop.png "$picture"
+done
+
+# The installer on the desktop of the live system.
+installer=/usr/share/applications/calamares-install-debian.desktop
+sed -i -e '/^Name\[/d' -e 's|^Name=.*|Name=Install ARX OS\nName[fa]=نصب ARX OS|' -e 's|^Icon=.*|Icon=/usr/share/arx/install.svg|' "$installer"
+grep -qx 'Name=Install ARX OS' "$installer"
+grep -qx 'Icon=/usr/share/arx/install.svg' "$installer"
 
 # Keep Debian's installer sequence and module settings.
 settings=/etc/calamares/settings.conf
@@ -21,6 +34,7 @@ for pair in 2:arx-man 3:arx 4:arxcode 5:xfce4-terminal 6:thunar 7:chromium; do
   dir="$panel/launcher-${pair%:*}"
   mkdir -p "$dir"
   case ${pair#*:} in
+    arx-man) icon=man ;;
     xfce4-terminal) icon=terminal ;;
     thunar) icon=files ;;
     chromium) icon=browser ;;

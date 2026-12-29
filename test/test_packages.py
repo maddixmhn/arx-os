@@ -188,6 +188,13 @@ class Desktop(unittest.TestCase):
         self.assertEqual(keyboard.find(".//property[@name='XkbLayout']").get("value"), "us,ir")
         self.assertEqual(keyboard.find(".//property[@name='XkbDisable']").get("value"), "false")
         self.assertEqual(self.channel("xfce4-desktop").find(".//property[@name='show']").get("value"), "false")
+        self.assertIn("gvfs", self.packages)  # without it Xfce shows the installer as an unknown file
+
+    def test_every_launcher_looks_different(self):
+        icons = [line for path in (self.tree / "usr/share/applications").glob("*.desktop")
+                 for line in path.read_text().splitlines() if line.startswith("Icon=")]
+        self.assertEqual(len(icons), len(set(icons)))
+        self.assertNotIn("Icon=/usr/share/arx/rook.svg", icons)  # the rook is the menu
 
     def test_launch_commands_and_icons(self):
         import configparser
@@ -219,7 +226,7 @@ class Desktop(unittest.TestCase):
         self.assertIn("chromium --app=", window)
         self.assertIn("--class=arx-man ", window)
         self.assertIn("--user-data-dir=", window)
-        for icon in ("rook", "terminal", "files", "browser"):
+        for icon in ("rook", "man", "agent", "install", "terminal", "files", "browser"):
             ET.parse(self.tree / f"usr/share/arx/{icon}.svg")
 
     def test_dark_defaults(self):
@@ -265,7 +272,7 @@ class Desktop(unittest.TestCase):
             subprocess.run(["sh", "-ec", fragment, "panel", tmp], check=True)
             panel = root / "etc/skel/.config/xfce4/panel"
             for i, (command, icon) in enumerate([
-                ("env BROWSER=arx-window arx-man", "arx-man"), ("arx-web", "/usr/share/arx/rook.svg"),
+                ("env BROWSER=arx-window arx-man", "/usr/share/arx/man.svg"), ("arx-web", "/usr/share/arx/agent.svg"),
                 ("arxcode", "/usr/share/arx/code.svg"), ("xfce4-terminal", "/usr/share/arx/terminal.svg"),
                 ("thunar", "/usr/share/arx/files.svg"), ("chromium", "/usr/share/arx/browser.svg"),
             ], 2):

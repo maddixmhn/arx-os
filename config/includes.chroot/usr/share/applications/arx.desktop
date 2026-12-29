@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=ARX
-Name[fa]=آرکس
+Name=ARX Agent
+Name[fa]=آرکس ایجنت
 Comment=Camera, X-ray, Earth Console and Knowledge Graph
 Exec=arx-web
-Icon=/usr/share/arx/rook.svg
+Icon=/usr/share/arx/agent.svg
 Terminal=false
 Categories=Science;
 StartupWMClass=ARX

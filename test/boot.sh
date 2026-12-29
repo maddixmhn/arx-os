@@ -22,9 +22,12 @@ for fw in uefi bios; do
     convert "shots/$fw.png" -resize 200% -colorspace Gray "shots/read.png"; said=$(tesseract shots/read.png - 2>/dev/null | tr '\n' ' ')
     if grep -qiE 'ARX MAN' <<<"$said" && grep -qiE 'model runner|computer' <<<"$said"; then ok=1; break; fi
   done
-  if [ $ok = 1 ]; then  # the desktop behind the window, for the eye only
+  if [ $ok = 1 ]; then  # the desktop behind the window
     echo "sendkey ctrl-alt-d" | sudo socat - UNIX-CONNECT:mon >/dev/null; sleep 4
     echo "screendump shots/$fw.ppm" | sudo socat - UNIX-CONNECT:mon >/dev/null; sleep 1; convert "shots/$fw.ppm" "shots/$fw-desktop.png"
+    # The ARX desktop is black and white. A picture of the desktop environment itself is not.
+    tint=$(convert "shots/$fw-desktop.png" -resize 10% -fx 'abs(r-b)' -format '%[fx:int(1000*mean)]' info:); echo "$fw desktop tint=$tint"
+    [ "$tint" -lt 30 ] || { echo "$fw: the desktop is not the ARX desktop"; kill $vm; exit 1; }
   fi
   kill $vm; wait $vm 2>/dev/null || true; rm -f mon "shots/$fw.ppm"
   [ $ok = 1 ] || { echo "$fw: ARX Man did not appear. On screen: ${said:-nothing}"; exit 1; }

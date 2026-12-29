@@ -19,6 +19,7 @@ fonts-vazirmatn-variable
 fonts-noto-core
 fonts-noto-color-emoji
 plymouth
+gvfs
 calamares
 calamares-settings-debian
 grub-efi-amd64-signed
