@@ -48,7 +48,7 @@ jobs:
         run: |
           set -o pipefail
           docker run --rm --privileged -v "$PWD:/os" -w /os debian:trixie sh -ec '
-            apt-get update -q && apt-get install -qy --no-install-recommends live-build ca-certificates curl gnupg >/dev/null
+            apt-get update -q && apt-get install -qy --no-install-recommends live-build apt-utils ca-certificates curl gnupg >/dev/null
             lb config && lb build && grep -q "^$(dpkg-deb -f config/packages.chroot/linux-image-*.deb Package)[[:space:]]" arx-os-*.packages' 2>&1 | tee build.log
           sudo chown -R "$USER" .
           ls -lh arx-os-*.iso
@@ -68,6 +68,15 @@ jobs:
             kernel.log
             build.log
           retention-days: 14
+      - name: Keep a failed image for a day, to look into it without a new build
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-image
+          path: arx-os-*.iso
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 1
       - uses: actions/upload-artifact@v7
         with:
           name: arx-os-iso

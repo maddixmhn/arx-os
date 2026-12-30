@@ -1,0 +1,7 @@
+#!/bin/sh
+# The installer takes the boot loader from this medium, not from the network.
+# UEFI and BIOS need two lists, because grub-efi and grub-pc cannot be installed together.
+set -eu
+for package in grub-efi grub-pc cryptsetup-initramfs; do
+  grep -qx "Package: $package" dists/trixie/main/binary-amd64/Packages || { echo "The medium needs $package" >&2; exit 1; }
+done

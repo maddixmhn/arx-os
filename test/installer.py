@@ -13,7 +13,7 @@ from contextlib import contextmanager
 
 
 def machine(work, iso=None):
-    args = ["qemu-system-x86_64", "-enable-kvm", "-m", "4096", "-smp", "2",
+    args = ["qemu-system-x86_64", "-enable-kvm", "-serial", f"file:{work}/serial", "-m", "4096", "-smp", "2",
             "-display", "none", "-vga", "std", "-usb", "-device", "usb-tablet",
             "-nic", "user,model=virtio-net-pci", "-qmp", f"unix:{work}/mon,server=on,wait=off",
             "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
@@ -65,7 +65,7 @@ def press(*keys):
 
 
 def type_line(value):
-    names = {" ": "spc", "/": "slash", "-": "minus", "_": "shift-minus", ";": "semicolon"}
+    names = {" ": "spc", "/": "slash", "-": "minus", "_": "shift-minus", ";": "semicolon", ".": "dot", "S": "shift-s"}
     press(*(names.get(c, c) for c in value), "ret")
 
 
@@ -88,14 +88,22 @@ def screen(stage, pattern, seconds=90, button=None):
         frame = scratch + "/frame.ppm"
         command("screendump", filename=frame)
         # Keep account entry and console frames out of the uploaded diagnostics.
-        private = stage in {"account", "shell", "sudo", "verified"}
+        private = stage in {"account", "shell", "sudo"}
         image = scratch + "/private.png" if private else f"shots/install-{stage}.png"
         sp.run(["convert", frame, "-resize", "200%", "-colorspace", "Gray", image], check=True)
-        data = sp.check_output(["tesseract", image, "stdout", "--psm", "11", "tsv"],
-                               stderr=sp.DEVNULL, text=True)
-        rows = list(csv.DictReader(data.splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE))
+        # On grey pages the reader skips some buttons; in pure black and white it finds them.
+        sharp = scratch + "/sharp.png"
+        sp.run(["convert", image, "-threshold", "60%", sharp], check=True)
+        rows = []
+        for source in (image, sharp):
+            data = sp.check_output(["tesseract", source, "stdout", "--psm", "11", "tsv"],
+                                   stderr=sp.DEVNULL, text=True)
+            rows += csv.DictReader(data.splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE)
         words = [r for r in rows if r["text"]]
-        if not re.search(pattern, " ".join(r["text"] for r in words), re.I):
+        text = " ".join(r["text"] for r in words)
+        if re.search("installation failed", text, re.I):
+            raise RuntimeError(f"{stage}: the installer reports a failure")
+        if not re.search(pattern, text, re.I):
             continue
         if button:
             targets = [r for r in words if re.fullmatch(button, r["text"], re.I)]
@@ -106,6 +114,20 @@ def screen(stage, pattern, seconds=90, button=None):
                     for a, b in [("left", "width"), ("top", "height")]))
         return
     raise TimeoutError(stage)
+
+
+def verdict(path, seconds=240):
+    """Wait for the result that installed.sh sends through the serial port, and pass only on SYSTEMVERIFIED."""
+    print("verified", flush=True)
+    end = time.monotonic() + seconds
+    lines = []
+    while time.monotonic() < end and not {"SYSTEMVERIFIED", "CHECKFAILED"} & set(lines):
+        time.sleep(2)
+        with open(path, errors="replace") as log:
+            lines = [line.strip() for line in log]
+    print(*(line for line in lines if re.match("ok |FAIL ", line)), sep="\n", flush=True)
+    if "SYSTEMVERIFIED" not in lines or "CHECKFAILED" in lines:
+        raise RuntimeError("the installed system did not pass its check")
 
 
 def run(work, iso):
@@ -125,8 +147,18 @@ def run(work, iso):
         press(*"tester", "tab", "tab", "tab", *secret, "tab", *secret)
         screen("account", "tester", button="Next")
         screen("summary", "summary|overview", button="Install")
-        screen("confirm", "changes|continue", button="Install|now")
-        screen("finished", "all done|successfully installed|installation is complete", 1500)
+        try:
+            screen("finished", "all done|successfully installed|installation is complete", 1500)
+        except Exception:
+            # Bring the installer's own log out through the serial port; the window hides most of it.
+            press("alt-f2")
+            time.sleep(2)
+            type_line("xfce4-terminal")
+            time.sleep(6)
+            type_line("sudo cp /root/.cache/calamares/session.log /dev/ttyS0")
+            time.sleep(15)
+            sp.run(["cp", work + "/serial", "shots/installer.log"], check=True)
+            raise
     with boot(work):
         screen("greeter", "log in|login|sign in|tester", 300)
         press("ctrl-alt-f3")
@@ -143,7 +175,7 @@ def run(work, iso):
         time.sleep(3)
         type_line("modprobe qemu_fw_cfg")
         type_line("bash /sys/firmware/qemu_fw_cfg/by_name/opt/check/raw")
-        screen("verified", "SYSTEMVERIFIED", 240)
+        verdict(work + "/serial")
 
 
 if __name__ == "__main__":
