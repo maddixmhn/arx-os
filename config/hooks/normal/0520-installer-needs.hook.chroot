@@ -1,0 +1,7 @@
+#!/bin/sh
+# The installer needs these, but no package requires them, and live-build removes its own copies.
+set -e
+test -s /var/cache/cracklib/cracklib_dict.pwd # without it every password is refused
+for tool in sfdisk mkfs.fat mkfs.ext4 unsquashfs rsync; do
+  command -v "$tool" >/dev/null || { echo "The installer needs $tool" >&2; exit 1; }
+done

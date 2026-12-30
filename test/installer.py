@@ -130,7 +130,6 @@ def run(work, iso):
         press(*"tester", "tab", "tab", "tab", *secret, "tab", *secret)
         screen("account", "tester", button="Next")
         screen("summary", "summary|overview", button="Install")
-        screen("confirm", "changes|continue", button="Install|now")
         screen("finished", "all done|successfully installed|installation is complete", 1500)
     with boot(work):
         screen("greeter", "log in|login|sign in|tester", 300)
