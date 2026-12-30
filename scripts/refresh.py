@@ -38,6 +38,6 @@ def refresh(entry):
 
 if __name__ == "__main__":
     entries = json.loads(manifest.read_text())
-    for name in ("arxcode", "arx-man", "arx-ai", "arx-arena", "msx", "arx-plugins"):
+    for name in ("arxcode", "arx-man", "arx-ai", "arx-arena", "arx-vpn", "arx-plugins"):
         refresh(entries[name])
     manifest.write_text(json.dumps(entries, indent=2) + "\n")
