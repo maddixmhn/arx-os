@@ -25,7 +25,7 @@ Both pictures come from the start test on GitHub, which boots every image with U
 - **ARX Agent** opens in its own window: camera, anatomy, Earth Console, Knowledge Graph. It needs the internet.
 - **ARX Code** is the coding agent. Run `arxcode` in a terminal.
 - **Offline model**: run `arx-model` once. It installs Ollama and builds ARX from Google's Gemma 4 E2B (about 4.6 GB). ARX Code finds it by itself.
-- **Installer**: Calamares, on the desktop, with optional disk encryption. Installing on a real disk has not been tested yet.
+- **Installer**: Calamares, on the desktop, with optional disk encryption. GitHub installs every image on a virtual disk with UEFI, starts from it and checks the result. Installing without internet and with a legacy BIOS was tried once, also in a virtual machine. Real computers and disk encryption have not been tested yet.
 
 ## Keep your Linux distribution
 
