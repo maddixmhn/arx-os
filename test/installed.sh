@@ -4,7 +4,7 @@ exec > >(tee /dev/ttyS0) 2>&1
 bad=0
 check() {
   local name=$1 out; shift
-  if out=$("$@" 2>&1); then echo "ok   $name"; else echo "FAIL $name: ${out: -400}"; bad=1; fi
+  if out=$("$@" 2>&1); then echo "ok   $name"; else echo "FAIL $name: $(tail -c 400 <<< "$out" | tr '\n' ' ')"; bad=1; fi
 }
 no_live_user() { ! getent passwd arx; }
 no_autologin() {
