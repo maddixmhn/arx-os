@@ -13,7 +13,7 @@ from contextlib import contextmanager
 
 
 def machine(work, iso=None):
-    args = ["qemu-system-x86_64", "-enable-kvm", "-m", "4096", "-smp", "2",
+    args = ["qemu-system-x86_64", "-enable-kvm", "-serial", f"file:{work}/serial", "-m", "4096", "-smp", "2",
             "-display", "none", "-vga", "std", "-usb", "-device", "usb-tablet",
             "-nic", "user,model=virtio-net-pci", "-qmp", f"unix:{work}/mon,server=on,wait=off",
             "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
@@ -65,7 +65,7 @@ def press(*keys):
 
 
 def type_line(value):
-    names = {" ": "spc", "/": "slash", "-": "minus", "_": "shift-minus", ";": "semicolon"}
+    names = {" ": "spc", "/": "slash", "-": "minus", "_": "shift-minus", ";": "semicolon", ".": "dot", "S": "shift-s"}
     press(*(names.get(c, c) for c in value), "ret")
 
 
@@ -133,7 +133,18 @@ def run(work, iso):
         press(*"tester", "tab", "tab", "tab", *secret, "tab", *secret)
         screen("account", "tester", button="Next")
         screen("summary", "summary|overview", button="Install")
-        screen("finished", "all done|successfully installed|installation is complete", 1500)
+        try:
+            screen("finished", "all done|successfully installed|installation is complete", 1500)
+        except Exception:
+            # Bring the installer's own log out through the serial port; the window hides most of it.
+            press("alt-f2")
+            time.sleep(2)
+            type_line("xfce4-terminal")
+            time.sleep(6)
+            type_line("sudo cp /root/.cache/calamares/session.log /dev/ttyS0")
+            time.sleep(15)
+            sp.run(["cp", work + "/serial", "shots/installer.log"], check=True)
+            raise
     with boot(work):
         screen("greeter", "log in|login|sign in|tester", 300)
         press("ctrl-alt-f3")

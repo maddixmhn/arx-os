@@ -5,3 +5,12 @@ test -s /var/cache/cracklib/cracklib_dict.pwd # without it every password is ref
 for tool in sfdisk mkfs.fat mkfs.ext4 unsquashfs rsync; do
   command -v "$tool" >/dev/null || { echo "The installer needs $tool" >&2; exit 1; }
 done
+
+# The installer removes the live packages at the end. apt refuses the whole list if it does not know one name.
+list=/etc/calamares/modules/packages.conf
+for package in $(sed -n "s/^ *- '\(.*\)'$/\1/p" "$list" | sort -u); do
+  [ "$(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null)" = installed ] || sed -i "/^ *- '$package'$/d" "$list"
+done
+for package in live-boot live-config live-config-systemd calamares-settings-debian; do
+  grep -q "^ *- '$package'$" "$list"
+done
