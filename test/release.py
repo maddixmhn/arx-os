@@ -8,7 +8,7 @@ import install
 
 system = install.detect()
 catalog = json.loads(Path("packages.json").read_text())
-apps = ["msx"]
+apps = ["arx-vpn"]
 if system in ("debian", "ubuntu"):
     apps.append("arx-ai")
 with tempfile.TemporaryDirectory() as directory:

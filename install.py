@@ -16,7 +16,7 @@ from urllib.parse import quote
 from urllib.request import urlopen
 
 SYSTEMS = {"debian", "ubuntu", "fedora", "arch", "opensuse", "opensuse-leap", "opensuse-tumbleweed"}
-APPS = ("arxcode", "msx", "arx-ai")
+APPS = ("arxcode", "arx-vpn", "arx-ai")
 
 
 def detect(path=Path("/etc/os-release")):
@@ -31,7 +31,7 @@ def detect(path=Path("/etc/os-release")):
 def select(app, system, arch, entry):
     if arch not in ("x86_64", "aarch64"):
         raise ValueError("Unsupported architecture")
-    if app == "msx":
+    if app == "arx-vpn":
         suffix = f"-linux-{arch}.tar.gz"
     elif app == "arx-ai" and system in ("debian", "ubuntu") and arch == "x86_64":
         suffix = "-amd64.deb"
@@ -65,7 +65,7 @@ def unpack(source, digest, dest):
     else:
         with tarfile.open(source, "r:gz") as archive:
             archive.extractall(dest, filter="data")
-        if source.name.startswith("MSX-"):
+        if source.name.startswith("ARX-VPN-"):
             target, = [f for f in dest.glob("*/bin/*") if f.is_file() and os.access(f, os.X_OK)]
         else:
             target = dest / "arxcode"

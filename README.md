@@ -29,7 +29,7 @@ Both pictures come from the start test on GitHub, which boots every image with U
 
 ## Keep your Linux distribution
 
-[Linux package guide · راهنمای فارسی](docs/packages.html) covers Debian, Ubuntu, Fedora, Arch and openSUSE. Open the HTML file locally after downloading the repository. Review `packages.json` and `install.py` before running `python3 install.py install msx` to preview.
+[Linux package guide · راهنمای فارسی](docs/packages.html) covers Debian, Ubuntu, Fedora, Arch and openSUSE. Open the HTML file locally after downloading the repository. Review `packages.json` and `install.py` before running `python3 install.py install arx-vpn` to preview.
 
 The weekly workflow checks public, stable GitHub Releases and proposes changes by pull request. A null version means no public release was pinned. Private projects have no download links. Review the publisher, filenames and hashes together. A hash checks the download against the reviewed file list. It does not authenticate the publisher.
 

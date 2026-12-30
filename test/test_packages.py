@@ -25,7 +25,7 @@ class Packages(unittest.TestCase):
             item.size = 2
             archive.addfile(item, io.BytesIO(b"ok"))
         self.data = stream.getvalue()
-        self.package = ("MSX-test.tar.gz", "https://example.invalid", hashlib.sha256(self.data).hexdigest())
+        self.package = ("ARX-VPN-test.tar.gz", "https://example.invalid", hashlib.sha256(self.data).hexdigest())
 
     def test_detect(self):
         path = self.home / "os-release"
@@ -41,7 +41,7 @@ class Packages(unittest.TestCase):
     def test_matrix(self):
         for system in install.SYSTEMS:
             for arch in ("aarch64", "x86_64"):
-                name, url, digest = install.select("msx", system, arch, self.catalog["msx"])
+                name, url, digest = install.select("arx-vpn", system, arch, self.catalog["arx-vpn"])
                 self.assertTrue(name.endswith(arch + ".tar.gz"))
                 self.assertTrue(url.endswith("/" + name))
                 self.assertRegex(digest, "^[a-f0-9]{64}$")
@@ -52,34 +52,34 @@ class Packages(unittest.TestCase):
                     install.select("arx-ai", system, "x86_64", self.catalog["arx-ai"])
 
     def test_lifecycle(self):
-        link = self.home / ".local/bin/msx"
+        link = self.home / ".local/bin/arx-vpn"
         with patch("install.urlopen") as fetch:
-            install.manage(self.home, "msx", self.package)
+            install.manage(self.home, "arx-vpn", self.package)
             fetch.assert_not_called()
             self.assertFalse(link.parent.exists())
             fetch.return_value = io.BytesIO(b"wrong")
             with self.assertRaisesRegex(ValueError, "SHA-256"):
-                install.manage(self.home, "msx", self.package, True)
+                install.manage(self.home, "arx-vpn", self.package, True)
             self.assertFalse(link.exists())
             fetch.return_value = io.BytesIO(self.data)
-            install.manage(self.home, "msx", self.package, True)
+            install.manage(self.home, "arx-vpn", self.package, True)
             self.assertEqual(link.read_bytes(), b"ok")
             with self.assertRaises(ValueError):
-                install.manage(self.home, "msx", self.package, True)
-        install.manage(self.home, "msx")
+                install.manage(self.home, "arx-vpn", self.package, True)
+        install.manage(self.home, "arx-vpn")
         target = link.readlink()
         link.unlink()
         link.write_text("mine")
         with self.assertRaises(ValueError):
-            install.manage(self.home, "msx", apply=True)
+            install.manage(self.home, "arx-vpn", apply=True)
         self.assertEqual(link.read_text(), "mine")
         link.unlink()
         link.symlink_to(target)
-        install.manage(self.home, "msx", apply=True)
+        install.manage(self.home, "arx-vpn", apply=True)
         self.assertFalse(link.is_symlink())
         self.assertFalse(target.exists())
         with self.assertRaises(ValueError):
-            install.manage(self.home, "msx", apply=True)
+            install.manage(self.home, "arx-vpn", apply=True)
 
     def test_refresh(self):
         entry = dict(repository="org/project", version=None, files={})

@@ -1,8 +1,18 @@
 {
   "arxcode": {
     "repository": "maddixmhn/arxcode",
-    "version": null,
-    "files": {}
+    "version": "arx-v0.1.1",
+    "files": {
+      "arxcode-darwin-arm64.tar.gz": "90eca87cbbca9e80cf9f5c264293aa40d57d9a41bbe594f3261e720aa8b86fdb",
+      "arxcode-darwin-x64-baseline.tar.gz": "a103bff01c5ec4699550139517fb83d7eb159f55bc181d5b9d32893f93d2319e",
+      "arxcode-darwin-x64.tar.gz": "fbbcb96251023a7712f5f10ce1aaa5c1129da1daab13354d89081b54808a6183",
+      "arxcode-linux-arm64-musl.tar.gz": "38bbbaab17bd13646f15806d01e7bcd7d5e81be826be52e6dd9e0ac665cf920b",
+      "arxcode-linux-arm64.tar.gz": "5d820cbbc74937e034eeffb0d1b1529ed6c946496beb56273a8caf1d00d89d60",
+      "arxcode-linux-x64-baseline-musl.tar.gz": "3c279416073d2296f9f7bd765bb6c2a2926191fc5003e597396245434255f00e",
+      "arxcode-linux-x64-baseline.tar.gz": "c2a398a9e3029fcf66f3612103bc7f6ce2f52fb953613a203e59d13858c1940c",
+      "arxcode-linux-x64-musl.tar.gz": "54cefd258b4e639e34572e89f7761d99077da95269499220031066f7c827cd74",
+      "arxcode-linux-x64.tar.gz": "3761dafe3113d8ff01525c39f5c88d69b13a4a3a743b8cce42efa2353b0cb03f"
+    }
   },
   "arx-man": {
     "repository": "maddixmhn/arx-man",
@@ -31,22 +41,17 @@
     "version": null,
     "files": {}
   },
-  "msx": {
-    "repository": "maddixmhn/msx",
-    "version": "v1.1.0",
-    "files": {
-      "MSX-1.1.0-aarch64.rpm": "223d2558bae2be1a8928991215795f2801b0e61505ee652a024e23e4fcc7081c",
-      "MSX-1.1.0-amd64.deb": "70ceeb68213d246299e1e6c4e2802ac3e1834639db6e41b9d7415d0586b07e4d",
-      "MSX-1.1.0-arm64.deb": "9aeced05856aba96115c50e51cc1f7fca0f3ccceeb8ec32692b83a84df2b21af",
-      "MSX-1.1.0-linux-aarch64.tar.gz": "794b86113e6be616095aed8f197888270898d65ed88076fc506f9416ef48dbf3",
-      "MSX-1.1.0-linux-x86_64.tar.gz": "33a65b6ebeabcfc0ae80984676038eee5bf01a99879e9520c6e5c1e9adf4d8b6",
-      "MSX-1.1.0-x86_64.rpm": "de058821c5dfa2f13fc3166561b0a1a0fca3476ad6f763a16a8a446329a0bff4"
-    }
-  },
   "arx-vpn": {
     "repository": "maddixmhn/arx-vpn",
-    "version": null,
-    "files": {}
+    "version": "v1.2.1",
+    "files": {
+      "ARX-VPN-1.2.1-aarch64.rpm": "f77787475fb1e56ed052d7b89d611b6134521b643f355fc740b1c08aa62e4540",
+      "ARX-VPN-1.2.1-amd64.deb": "c55d2e31c3e058f205d9852b56c3791b55147663ed33208b65d9358fe28f952d",
+      "ARX-VPN-1.2.1-arm64.deb": "5fe092c151d58e519362efdb9d34ba1a096459952b4b47272993312342e6f523",
+      "ARX-VPN-1.2.1-linux-aarch64.tar.gz": "01d812546cfb0399f6a71c4d0d55b508c3ec84525cb5557099dfa00e5b254d45",
+      "ARX-VPN-1.2.1-linux-x86_64.tar.gz": "955791a437b32bfce6da4629245528de6662389a13653e765e0654fd49b25ff6",
+      "ARX-VPN-1.2.1-x86_64.rpm": "6c42a280faf0f11fbebc913cd7c0027afc235c2bdcfd70748c1298c15d6ecab3"
+    }
   },
   "arx-ai-screens": {
     "repository": "maddixmhn/arx-ai-screens",

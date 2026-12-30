@@ -21,32 +21,32 @@ section{padding-bottom:40px}section+section{border-top:1px solid #666}
 <h1>Linux packages</h1>
 <p>Keep your distribution. The installer puts each app in your home directory. The table shows which release files it can install. Desktop launch and system libraries still need testing.</p>
 <table><thead><tr><th>Application</th><th>Available for</th><th>Not yet</th></tr></thead><tbody>
-<tr><th>MSX</th><td data-label="Available">Debian, Ubuntu, Fedora, Arch, openSUSE<br>x86_64 and ARM64</td><td data-label="Not yet">Other processors</td></tr>
+<tr><th>ARX VPN</th><td data-label="Available">Debian, Ubuntu, Fedora, Arch, openSUSE<br>x86_64 and ARM64</td><td data-label="Not yet">Other processors</td></tr>
 <tr><th>ARX AI</th><td data-label="Available">Debian, Ubuntu · x86_64</td><td data-label="Not yet">Fedora, Arch, openSUSE and ARM64</td></tr>
-<tr><th>ARX Code, Man, Agent, Arena, VPN, AI Screens, Supernova, Hypernova, Plugins</th><td data-label="Available">None</td><td data-label="Not yet">All five distributions</td></tr>
+<tr><th>ARX Code, Man, Agent, Arena, AI Screens, Supernova, Hypernova, Plugins</th><td data-label="Available">None</td><td data-label="Not yet">All five distributions</td></tr>
 </tbody></table>
 <h2>Preview, install and remove</h2>
-<p>Download the repository and review <code>install.py</code> and <code>packages.json</code> together. Run these commands from its root as a regular user with Python 3.12 or later. For ARX AI, replace <code>msx</code> with <code>arx-ai</code>. It needs <code>dpkg-deb</code> and the desktop libraries already installed.</p>
-<pre>python3 install.py install msx
-python3 install.py install msx --apply
-~/.local/bin/msx
-python3 install.py remove msx --apply</pre>
+<p>Download the repository and review <code>install.py</code> and <code>packages.json</code> together. Run these commands from its root as a regular user with Python 3.12 or later. For ARX AI, replace <code>arx-vpn</code> with <code>arx-ai</code>. It needs <code>dpkg-deb</code> and the desktop libraries already installed.</p>
+<pre>python3 install.py install arx-vpn
+python3 install.py install arx-vpn --apply
+~/.local/bin/arx-vpn
+python3 install.py remove arx-vpn --apply</pre>
 <p>Without <code>--apply</code> both actions only print a plan. The installer checks SHA-256 before extraction. Removal deletes the app folder and launcher. It keeps your settings and data. Remove the old version before installing an update.</p>
 </section>
 <section id="fa" lang="fa" dir="rtl">
 <h1>بسته‌های لینوکس</h1>
 <p>می‌توانید توزیع فعلی‌تان را نگه دارید. نصب‌کننده هر برنامه را در پوشهٔ خانگی شما قرار می‌دهد. جدول نشان می‌دهد برای کدام سیستم‌ها فایل قابل نصب داریم. اجرای برنامه‌ها روی دسکتاپ و سازگاری کتابخانه‌ها هنوز آزمایش نشده است.</p>
 <table><thead><tr><th>برنامه</th><th>قابل نصب</th><th>هنوز نه</th></tr></thead><tbody>
-<tr><th>MSX</th><td data-label="قابل نصب">دبیان، اوبونتو، فدورا، آرچ و اوپن‌سوزه<br><bdi>x86_64</bdi> و <bdi>ARM64</bdi></td><td data-label="هنوز نه">پردازنده‌های دیگر</td></tr>
+<tr><th>ARX VPN</th><td data-label="قابل نصب">دبیان، اوبونتو، فدورا، آرچ و اوپن‌سوزه<br><bdi>x86_64</bdi> و <bdi>ARM64</bdi></td><td data-label="هنوز نه">پردازنده‌های دیگر</td></tr>
 <tr><th>ARX AI</th><td data-label="قابل نصب">دبیان و اوبونتو روی <bdi>x86_64</bdi></td><td data-label="هنوز نه">فدورا، آرچ، اوپن‌سوزه و پردازنده‌های <bdi>ARM64</bdi></td></tr>
-<tr><th>ARX Code, Man, Agent, Arena, VPN, AI Screens, Supernova, Hypernova, Plugins</th><td data-label="قابل نصب">هیچ‌کدام</td><td data-label="هنوز نه">هر پنج توزیع</td></tr>
+<tr><th>ARX Code, Man, Agent, Arena, AI Screens, Supernova, Hypernova, Plugins</th><td data-label="قابل نصب">هیچ‌کدام</td><td data-label="هنوز نه">هر پنج توزیع</td></tr>
 </tbody></table>
 <h2>پیش‌نمایش، نصب و حذف</h2>
-<p>مخزن را دانلود کنید و دو فایل <bdi>install.py</bdi> و <bdi>packages.json</bdi> را با هم بررسی کنید. دستورها را در پوشهٔ اصلی مخزن با حساب عادی و پایتون ۳٫۱۲ یا جدیدتر اجرا کنید. برای نصب <bdi>ARX AI</bdi> به‌جای <bdi>msx</bdi> بنویسید <bdi>arx-ai</bdi>. ابزار <bdi>dpkg-deb</bdi> و کتابخانه‌های دسکتاپ باید از قبل نصب باشند.</p>
-<pre>python3 install.py install msx
-python3 install.py install msx --apply
-~/.local/bin/msx
-python3 install.py remove msx --apply</pre>
+<p>مخزن را دانلود کنید و دو فایل <bdi>install.py</bdi> و <bdi>packages.json</bdi> را با هم بررسی کنید. دستورها را در پوشهٔ اصلی مخزن با حساب عادی و پایتون ۳٫۱۲ یا جدیدتر اجرا کنید. برای نصب <bdi>ARX AI</bdi> به‌جای <bdi>arx-vpn</bdi> بنویسید <bdi>arx-ai</bdi>. ابزار <bdi>dpkg-deb</bdi> و کتابخانه‌های دسکتاپ باید از قبل نصب باشند.</p>
+<pre>python3 install.py install arx-vpn
+python3 install.py install arx-vpn --apply
+~/.local/bin/arx-vpn
+python3 install.py remove arx-vpn --apply</pre>
 <p>بدون <bdi>--apply</bdi> فقط مراحل نصب یا حذف را می‌بینید. پیش از باز کردن بسته، نصب‌کننده مقدار <bdi>SHA-256</bdi> را بررسی می‌کند. با حذف برنامه، پوشهٔ نصب و میان‌بر آن پاک می‌شوند. تنظیمات و داده‌های شما باقی می‌مانند. برای به‌روزرسانی ابتدا نسخهٔ قبلی را حذف کنید.</p>
 </section>
 </html>
