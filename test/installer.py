@@ -100,7 +100,10 @@ def screen(stage, pattern, seconds=90, button=None):
                                    stderr=sp.DEVNULL, text=True)
             rows += csv.DictReader(data.splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE)
         words = [r for r in rows if r["text"]]
-        if not re.search(pattern, " ".join(r["text"] for r in words), re.I):
+        text = " ".join(r["text"] for r in words)
+        if re.search("installation failed", text, re.I):
+            raise RuntimeError(f"{stage}: the installer reports a failure")
+        if not re.search(pattern, text, re.I):
             continue
         if button:
             targets = [r for r in words if re.fullmatch(button, r["text"], re.I)]
