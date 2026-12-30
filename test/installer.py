@@ -88,7 +88,7 @@ def screen(stage, pattern, seconds=90, button=None):
         frame = scratch + "/frame.ppm"
         command("screendump", filename=frame)
         # Keep account entry and console frames out of the uploaded diagnostics.
-        private = stage in {"account", "shell", "sudo", "verified"}
+        private = stage in {"account", "shell", "sudo"}
         image = scratch + "/private.png" if private else f"shots/install-{stage}.png"
         sp.run(["convert", frame, "-resize", "200%", "-colorspace", "Gray", image], check=True)
         # On grey pages the reader skips some buttons; in pure black and white it finds them.
@@ -114,6 +114,20 @@ def screen(stage, pattern, seconds=90, button=None):
                     for a, b in [("left", "width"), ("top", "height")]))
         return
     raise TimeoutError(stage)
+
+
+def verdict(path, seconds=240):
+    """Wait for the result that installed.sh sends through the serial port, and pass only on SYSTEMVERIFIED."""
+    print("verified", flush=True)
+    end = time.monotonic() + seconds
+    lines = []
+    while time.monotonic() < end and not {"SYSTEMVERIFIED", "CHECKFAILED"} & set(lines):
+        time.sleep(2)
+        with open(path, errors="replace") as log:
+            lines = [line.strip() for line in log]
+    print(*(line for line in lines if re.match("ok |FAIL ", line)), sep="\n", flush=True)
+    if "SYSTEMVERIFIED" not in lines or "CHECKFAILED" in lines:
+        raise RuntimeError("the installed system did not pass its check")
 
 
 def run(work, iso):
@@ -161,12 +175,7 @@ def run(work, iso):
         time.sleep(3)
         type_line("modprobe qemu_fw_cfg")
         type_line("bash /sys/firmware/qemu_fw_cfg/by_name/opt/check/raw")
-        try:
-            screen("verified", "SYSTEMVERIFIED", 240)
-        finally:
-            sp.run(["cp", work + "/serial", "shots/installed.log"], check=True)
-            with open("shots/installed.log", errors="replace") as log:
-                print(*(line for line in log if re.match("ok |FAIL ", line)), sep="", flush=True)
+        verdict(work + "/serial")
 
 
 if __name__ == "__main__":
