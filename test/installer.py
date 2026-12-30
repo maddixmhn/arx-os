@@ -161,7 +161,12 @@ def run(work, iso):
         time.sleep(3)
         type_line("modprobe qemu_fw_cfg")
         type_line("bash /sys/firmware/qemu_fw_cfg/by_name/opt/check/raw")
-        screen("verified", "SYSTEMVERIFIED", 240)
+        try:
+            screen("verified", "SYSTEMVERIFIED", 240)
+        finally:
+            sp.run(["cp", work + "/serial", "shots/installed.log"], check=True)
+            with open("shots/installed.log", errors="replace") as log:
+                print(*(line for line in log if re.match("ok |FAIL ", line)), sep="", flush=True)
 
 
 if __name__ == "__main__":
